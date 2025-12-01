@@ -1,0 +1,63 @@
+import csv
+
+filename="patients.csv"
+
+treatment_fees={
+    "bypass surgery":500000,
+    "appendectomy":150000,
+    "laser eye surgery":50000,
+    "brain tumor removal":400000,
+    "para-umblical hernial repair":150000
+}
+
+with open(filename,'a+',newline='') as f:
+    f.seek(0)
+    if not f.readline().strip():
+        csv.writer(f).writerow(["Patient","Treatment","Fees","Fees paid","Balance"])
+
+def add_patient():
+    name=input("Enter patient name: ")
+    treatment=input("Enter treatment: ")
+    fee=treatment_fees.get(treatment.lower())
+    if fee is None:
+        print("Unknown treatment.\n")
+        return
+    fees_paid=input("Enter fees paid now: ")
+    balance=str(fee-int(fees_paid))
+    with open(filename,'a',newline='') as f:
+        csv.writer(f).writerow([name,treatment,str(fee),fees_paid,balance])
+    print("Record added.\n")
+
+def update_patient():
+    name=input("Enter patient name to update: ")
+    with open(filename,'r',newline='') as f:
+        rows=list(csv.reader(f))
+    for row in rows[1:]:
+        if row[0].lower()==name.lower():
+            print("Current record:",row)
+            extra=input("Enter additional fees paid: ")
+            try: extra=float(extra)
+            except:
+                print("Invalid amount.\n")
+                return
+            row[3]=str(float(row[3])+extra)
+            row[4]=str(float(row[2])-float(row[3]))
+            break
+    else:
+        print("Patient not found.\n")
+        return
+    with open(filename,'w',newline='') as f:
+        csv.writer(f).writerows(rows)
+    print("Fees updated.\n")
+
+while True:
+    print("1. Add new patient")
+    print("2. Update existing patient")
+    print("3. Exit")
+    choice=input("Enter your choice: ")
+    if choice=='1': add_patient()
+    elif choice=='2': update_patient()
+    elif choice=='3':
+        print("Goodbye!")
+        break
+    else: print("Invalid choice.\n")
